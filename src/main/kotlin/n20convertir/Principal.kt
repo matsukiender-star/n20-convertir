@@ -35,28 +35,32 @@ fun ejecutar(args: Array<String>, ahora: Instant = Instant.now()): Int {
         return error("Tipo inválido o ausente. Tipos válidos: ${Salida.carpetas.keys.joinToString(", ")}.")
     }
     if (autor.isNullOrBlank()) return error("Falta --autor. Sin autor no se escribe el archivo.")
-    if (!entrada.isFile) return error("No existe el archivo: ${entrada.path}")
+    if (!entrada.isFile) return error("No existe el archivo: ${entrada.path}", mostrarUso = false)
     if (tipo == "campania" && entrada.extension.lowercase() == "pdf") {
-        return error("Una campaña no viene en PDF: no existe vista de impresión de campaña. Péguenla como texto en un .txt.")
+        return error("Una campaña no viene en PDF: no existe vista de impresión de campaña. Péguenla como texto en un .txt.", mostrarUso = false)
+    }
+
+    if (entrada.extension.lowercase() !in setOf("pdf", "txt")) {
+        return error("Extensión no soportada: .${entrada.extension}. Solo .pdf o .txt.", mostrarUso = false)
+    }
+    val destino = Salida.destino(entrada, tipo, salida)
+    if (destino.exists()) {
+        return error("Ya existe la salida y no se sobrescribe: ${destino.path}", mostrarUso = false)
     }
 
     val lineas = when (entrada.extension.lowercase()) {
         "pdf" -> Pdf.leer(entrada)
-        "txt" -> Texto.leer(entrada)
-        else -> return error("Extensión no soportada: .${entrada.extension}. Solo .pdf o .txt.")
+        else -> Texto.leer(entrada)
     }
-
-    val destino = Salida.destino(entrada, tipo, salida)
-    if (destino.exists()) return error("Ya existe la salida y no se sobrescribe: ${destino.path}")
 
     Salida.escribir(destino, autor.trim(), tipo, lineas, ahora)
     System.err.println(destino.path)
     return 0
 }
 
-private fun error(mensaje: String): Int {
+private fun error(mensaje: String, mostrarUso: Boolean = true): Int {
     System.err.println(mensaje)
-    System.err.println(USO)
+    if (mostrarUso) System.err.println(USO)
     return 2
 }
 

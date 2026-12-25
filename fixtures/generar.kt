@@ -32,4 +32,5 @@ fun main() {
         File("fixtures/ficha-sintetica.pdf"),
         listOf("Personaje de prueba", "Nivel 3"),
     )
+    pdfSintetico(File("fixtures/pdf-vacio.pdf"), emptyList())
 }

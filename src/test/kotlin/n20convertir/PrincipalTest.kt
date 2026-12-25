@@ -14,6 +14,16 @@ class PrincipalTest {
 
     private val ahora: Instant = Instant.parse("2026-12-25T00:00:00Z")
 
+    private fun fixture(nombre: String): File {
+        var dir: File? = File("").absoluteFile
+        while (dir != null) {
+            val candidato = File(dir, "fixtures/$nombre")
+            if (candidato.isFile) return candidato
+            dir = dir.parentFile
+        }
+        error("No se encontró el fixture $nombre")
+    }
+
     private fun correr(archivo: File, tipo: String = "ficha", autor: String = "Autora Sintética"): Int =
         ejecutar(
             arrayOf(archivo.path, "--tipo", tipo, "--autor", autor, "--salida", File(dir, "salida").path),
@@ -22,7 +32,7 @@ class PrincipalTest {
 
     @Test
     fun `pdf sintetico produce sobre completo y sin clasificar`() {
-        val pdf = File("fixtures/ficha-sintetica.pdf")
+        val pdf = fixture("ficha-sintetica.pdf")
         assertEquals(0, correr(pdf))
         val salida = File(dir, "salida/fichas/ficha-sintetica.json").readText()
         assertTrue(salida.contains("\"private\": true"))
@@ -75,9 +85,21 @@ class PrincipalTest {
 
     @Test
     fun `campania en pdf es error con mensaje propio`() {
-        val pdf = File("fixtures/ficha-sintetica.pdf")
+        val pdf = fixture("ficha-sintetica.pdf")
         assertEquals(2, correr(pdf, tipo = "campania"))
         assertFalse(File(dir, "salida").exists())
+    }
+
+    @Test
+    fun `pdf vacio y texto en blanco no revientan`() {
+        assertEquals(0, correr(fixture("pdf-vacio.pdf")))
+        val salidaPdf = File(dir, "salida/fichas/pdf-vacio.json").readText()
+        assertTrue(salidaPdf.contains("\"sin_clasificar\": []"))
+
+        val txt = File(dir, "vacio.txt").apply { writeText("\n  \n") }
+        assertEquals(0, correr(txt, tipo = "campania"))
+        val salidaTxt = File(dir, "salida/campanias/vacio.json").readText()
+        assertTrue(salidaTxt.contains("\"sin_clasificar\": []"))
     }
 
     @Test
