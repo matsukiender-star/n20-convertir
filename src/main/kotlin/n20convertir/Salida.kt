@@ -1,35 +1,9 @@
 package n20convertir
 
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.time.Instant
-
-@Serializable
-data class Datos(
-    val sin_clasificar: List<String>,
-)
-
-@Serializable
-data class Sobre(
-    val private: Boolean = true,
-    val redistribuible: Boolean = false,
-    val fuente: String = "Nivel20",
-    val licencia: String = "user-content",
-    val autor: String,
-    val tipo: String,
-    val convertido: String,
-    val datos: Datos,
-) {
-    init {
-        require(private) { "Lo importado siempre es privado." }
-        require(!redistribuible) { "Lo importado nunca es redistribuible." }
-        require(fuente.isNotBlank()) { "La fuente no puede ir vacía." }
-        require(licencia in setOf("user-content", "proprietary")) { "Licencia no válida: $licencia" }
-        require(autor.isNotBlank()) { "El autor no puede ir vacío." }
-    }
-}
 
 object Salida {
     private val json = Json {
@@ -54,12 +28,32 @@ object Salida {
     fun destino(archivo: File, tipo: String, salida: File): File =
         File(File(salida, carpetas.getValue(tipo)), nombreBase(archivo) + ".json")
 
-    fun escribir(destino: File, autor: String, tipo: String, lineas: List<String>, ahora: Instant) {
+    fun escribir(
+        destino: File,
+        entrada: File,
+        autor: String,
+        tipo: String,
+        sistema: String,
+        lineas: List<String>,
+        ahora: Instant,
+    ) {
+        val adaptador = if (entrada.extension.lowercase() == "pdf") "pdf-impreso" else "texto-pegado"
         val sobre = Sobre(
+            id = Contrato.idEstable(autor, tipo, nombreBase(entrada)),
             autor = autor,
             tipo = tipo,
+            sistema = sistema,
             convertido = ahora.toString(),
-            datos = Datos(sin_clasificar = lineas),
+            origen = Origen(
+                adaptador = adaptador,
+                nombre_archivo = entrada.name,
+                hash_sha256 = Contrato.huella(entrada),
+            ),
+            datos = Datos(
+                sin_clasificar = lineas.mapIndexed { indice, texto ->
+                    Fragmento(texto = texto, linea = indice + 1, motivo = "sin parser todavía")
+                },
+            ),
         )
         destino.parentFile.mkdirs()
         destino.writeText(json.encodeToString(sobre) + "\n", Charsets.UTF_8)

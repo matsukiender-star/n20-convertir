@@ -15,9 +15,6 @@ object Texto {
         } catch (e: Exception) {
             String(bytes, StandardCharsets.ISO_8859_1)
         }
-        return texto.removePrefix("\uFEFF")
-            .lines()
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
+        return Normalizar.lineas(texto.removePrefix("\uFEFF"))
     }
 }

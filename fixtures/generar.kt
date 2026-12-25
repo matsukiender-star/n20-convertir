@@ -5,7 +5,14 @@
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.PDPage
 import org.apache.pdfbox.pdmodel.PDPageContentStream
+import org.apache.pdfbox.pdmodel.encryption.AccessPermission
+import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import org.apache.pdfbox.pdmodel.font.PDType1Font
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject
+import java.awt.Color
+import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
+import javax.imageio.ImageIO
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts
 import java.io.File
 
@@ -33,4 +40,22 @@ fun main() {
         listOf("Personaje de prueba", "Nivel 3"),
     )
     pdfSintetico(File("fixtures/pdf-vacio.pdf"), emptyList())
+
+    val escaneado = PDDocument()
+    val paginaEscaneada = PDPage()
+    escaneado.addPage(paginaEscaneada)
+    val imagen = BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB)
+    imagen.createGraphics().apply { color = Color.WHITE; fillRect(0, 0, 200, 100); dispose() }
+    val bytes = ByteArrayOutputStream()
+    ImageIO.write(imagen, "png", bytes)
+    val xobject = PDImageXObject.createFromByteArray(escaneado, bytes.toByteArray(), "escaneo")
+    PDPageContentStream(escaneado, paginaEscaneada).use { it.drawImage(xobject, 50f, 600f) }
+    escaneado.save("fixtures/pdf-escaneado.pdf")
+    escaneado.close()
+
+    val cifrado = PDDocument()
+    cifrado.addPage(PDPage())
+    cifrado.protect(StandardProtectionPolicy("dueno", "usuario", AccessPermission()))
+    cifrado.save("fixtures/pdf-cifrado.pdf")
+    cifrado.close()
 }

@@ -178,13 +178,16 @@ class PrincipalTest {
     fun `sobre fijo no se puede cambiar desde el codigo`() {
         val datos = Datos(sin_clasificar = emptyList())
         org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
-            Sobre(private = false, autor = "Alguien", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
+            Sobre(id = "x", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), private = false, autor = "Alguien", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
         }
         org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
-            Sobre(redistribuible = true, autor = "Alguien", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
+            Sobre(id = "x", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), redistribuible = true, autor = "Alguien", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
         }
         org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
-            Sobre(autor = "  ", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
+            Sobre(id = "x", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), autor = "  ", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
+        }
+        org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
+            Sobre(id = "x", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), autor = "Alguien", tipo = "ficha", sistema = "D&D 5e", convertido = "2026-12-25T00:00:00Z", datos = datos)
         }
     }
 
@@ -198,6 +201,74 @@ class PrincipalTest {
         assertEquals(2, codigo)
         assertTrue(error.contains("Ya existe la salida"))
         assertEquals("antes", destino.readText())
+    }
+
+    @Test
+    fun `contrato v1 completo en la salida`() {
+        val txt = File(dir, "kaelen.txt").apply { writeText("Kaelen\nNivel 3\n") }
+        val codigo = ejecutar(
+            arrayOf(txt.path, "--tipo", "ficha", "--autor", "Matsuki", "--sistema", "dnd5e", "--salida", File(dir, "salida").path),
+            ahora,
+        )
+        assertEquals(0, codigo)
+        val salida = File(dir, "salida/fichas/kaelen.json").readText()
+        assertTrue(salida.contains("\"schema_version\": \"1.0.0\""))
+        assertTrue(salida.contains("\"sistema\": \"dnd5e\""))
+        assertTrue(salida.contains("\"adaptador\": \"texto-pegado\""))
+        assertTrue(salida.contains("\"nombre_archivo\": \"kaelen.txt\""))
+        assertTrue(Regex("\"hash_sha256\": \"[0-9a-f]{64}\"").containsMatchIn(salida))
+        assertTrue(salida.contains("\"extras\": {}"))
+        assertTrue(salida.contains("\"texto\": \"Kaelen\""))
+        assertTrue(salida.contains("\"linea\": 1"))
+        assertTrue(salida.contains("\"motivo\": \"sin parser todavía\""))
+    }
+
+    @Test
+    fun `id estable entre corridas y distinto por autor`() {
+        val txt = File(dir, "kaelen.txt").apply { writeText("Kaelen\n") }
+        assertEquals(0, ejecutar(arrayOf(txt.path, "--tipo", "ficha", "--autor", "Matsuki", "--salida", File(dir, "uno").path), ahora))
+        assertEquals(0, ejecutar(arrayOf(txt.path, "--tipo", "ficha", "--autor", "Matsuki", "--salida", File(dir, "dos").path), ahora))
+        assertEquals(0, ejecutar(arrayOf(txt.path, "--tipo", "ficha", "--autor", "Otra", "--salida", File(dir, "tres").path), ahora))
+        fun idDe(carpeta: String) = Regex("\"id\": \"([0-9a-f]{16})\"")
+            .find(File(dir, "$carpeta/fichas/kaelen.json").readText())!!.groupValues[1]
+        assertEquals(idDe("uno"), idDe("dos"))
+        assertTrue(idDe("uno") != idDe("tres"))
+    }
+
+    @Test
+    fun `sistema invalido no escribe`() {
+        val txt = File(dir, "a.txt").apply { writeText("Hola\n") }
+        val codigo = ejecutar(
+            arrayOf(txt.path, "--tipo", "ficha", "--autor", "Alguien", "--sistema", "D&D", "--salida", File(dir, "salida").path),
+            ahora,
+        )
+        assertEquals(2, codigo)
+        assertFalse(File(dir, "salida").exists())
+    }
+
+    @Test
+    fun `normalizar limpia ligaduras e invisibles`() {
+        assertEquals("Sabiduría fina", n20convertir.Leer.Normalizar.linea("Sabiduri\u0301a \uFB01na"))
+        assertEquals("uno dos", n20convertir.Leer.Normalizar.linea("uno\u00A0\u200Bdos\u00AD"))
+    }
+
+    @Test
+    fun `pdf escaneado y cifrado dan error claro`() {
+        val (codigoEscaneado, errorEscaneado) = capturarError { correr(fixture("pdf-escaneado.pdf")) to "" }
+        assertEquals(2, codigoEscaneado)
+        assertTrue(errorEscaneado.contains("escaneado"))
+        val (codigoCifrado, errorCifrado) = capturarError { correr(fixture("pdf-cifrado.pdf")) to "" }
+        assertEquals(2, codigoCifrado)
+        assertTrue(errorCifrado.contains("contraseña") || errorCifrado.contains("No se pudo leer"))
+    }
+
+    @Test
+    fun `archivo enorme se rechaza antes de leer`() {
+        val enorme = File(dir, "enorme.txt")
+        java.io.RandomAccessFile(enorme, "rw").use { it.setLength(51L * 1024 * 1024) }
+        val (codigo, error) = capturarError { correr(enorme) to "" }
+        assertEquals(2, codigo)
+        assertTrue(error.contains("50 MB"))
     }
 
     @Test
