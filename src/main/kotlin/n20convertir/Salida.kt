@@ -21,7 +21,15 @@ data class Sobre(
     val tipo: String,
     val convertido: String,
     val datos: Datos,
-)
+) {
+    init {
+        require(private) { "Lo importado siempre es privado." }
+        require(!redistribuible) { "Lo importado nunca es redistribuible." }
+        require(fuente.isNotBlank()) { "La fuente no puede ir vacía." }
+        require(licencia in setOf("user-content", "proprietary")) { "Licencia no válida: $licencia" }
+        require(autor.isNotBlank()) { "El autor no puede ir vacío." }
+    }
+}
 
 object Salida {
     private val json = Json {

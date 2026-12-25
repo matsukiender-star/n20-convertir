@@ -145,6 +145,6 @@ dentro del repo.
 - El código es GPL-3.0.
 - El contenido que se convierte no se empaqueta: se marca `private` y
   `redistribuible: false`.
-- Si algún día se agrega contenido de reglas, sale del SRD 5.1 (CC-BY-4.0) y se
-  acredita a Wizards of the Coast LLC.
+- Si algún día se agrega contenido de reglas, sale del SRD 5.1 y 5.2
+  (CC-BY-4.0) y de Pathfinder 2 / BRP (ORC), acreditando a quien corresponda.
 - Nada de textos de manuales fuera del SRD.
