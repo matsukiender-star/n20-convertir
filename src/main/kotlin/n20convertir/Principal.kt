@@ -9,7 +9,7 @@ import java.time.Instant
 import kotlin.system.exitProcess
 
 private const val USO =
-    "Uso: n20-convertir <archivo> --tipo ficha|campania|criatura --autor \"<quien la creó>\" --salida carpeta/"
+    "Uso: n20-convertir <archivo> --tipo ficha|campania|criatura --autor \"<quien la creó>\" --salida carpeta/ [--sistema dnd5e]"
 
 fun ejecutar(args: Array<String>, ahora: Instant = Instant.now()): Int {
     var archivo: File? = null
@@ -18,17 +18,16 @@ fun ejecutar(args: Array<String>, ahora: Instant = Instant.now()): Int {
     var salida = File(".")
     var sistema = "generico"
 
-    fun valor(opcion: String, indice: Int): String? =
+    fun valor(indice: Int): String? =
         args.getOrNull(indice)?.takeUnless { it.startsWith("--") }
-            ?: run { System.err.println("Falta el valor de $opcion."); null }
 
     var i = 0
     while (i < args.size) {
         when (args[i]) {
-            "--tipo" -> tipo = valor("--tipo", ++i) ?: return error("Falta el tipo.")
-            "--autor" -> autor = valor("--autor", ++i) ?: return error("Falta el autor.")
-            "--salida" -> salida = valor("--salida", ++i)?.let { File(it) } ?: return error("Falta la carpeta de salida.")
-            "--sistema" -> sistema = valor("--sistema", ++i) ?: return error("Falta el sistema.")
+            "--tipo" -> tipo = valor(++i) ?: return error("Falta el tipo.")
+            "--autor" -> autor = valor(++i) ?: return error("Falta el autor.")
+            "--salida" -> salida = valor(++i)?.let { File(it) } ?: return error("Falta la carpeta de salida.")
+            "--sistema" -> sistema = valor(++i) ?: return error("Falta el sistema.")
             else -> {
                 if (args[i].startsWith("--")) return error("Opción no reconocida: ${args[i]}")
                 if (archivo != null) return error("Solo se convierte un archivo por corrida.")

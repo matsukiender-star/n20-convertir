@@ -34,12 +34,15 @@ fun pdfSintetico(destino: File, lineas: List<String>) {
     }
 }
 
-fun main() {
+object GenerarFixtures {
+    @JvmStatic
+    fun main(args: Array<String>) {
+    val carpeta = args.firstOrNull() ?: "fixtures"
     pdfSintetico(
-        File("fixtures/ficha-sintetica.pdf"),
+        File("$carpeta/ficha-sintetica.pdf"),
         listOf("Personaje de prueba", "Nivel 3"),
     )
-    pdfSintetico(File("fixtures/pdf-vacio.pdf"), emptyList())
+    pdfSintetico(File("$carpeta/pdf-vacio.pdf"), emptyList())
 
     val escaneado = PDDocument()
     val paginaEscaneada = PDPage()
@@ -50,12 +53,13 @@ fun main() {
     ImageIO.write(imagen, "png", bytes)
     val xobject = PDImageXObject.createFromByteArray(escaneado, bytes.toByteArray(), "escaneo")
     PDPageContentStream(escaneado, paginaEscaneada).use { it.drawImage(xobject, 50f, 600f) }
-    escaneado.save("fixtures/pdf-escaneado.pdf")
+    escaneado.save("$carpeta/pdf-escaneado.pdf")
     escaneado.close()
 
     val cifrado = PDDocument()
     cifrado.addPage(PDPage())
     cifrado.protect(StandardProtectionPolicy("dueno", "usuario", AccessPermission()))
-    cifrado.save("fixtures/pdf-cifrado.pdf")
+    cifrado.save("$carpeta/pdf-cifrado.pdf")
     cifrado.close()
+}
 }

@@ -272,6 +272,29 @@ class PrincipalTest {
     }
 
     @Test
+    fun `opcion sin valor imprime un solo mensaje`() {
+        val txt = File(dir, "notas.txt").apply { writeText("Hola\n") }
+        val (codigo, error) = capturarError {
+            ejecutar(arrayOf(txt.path, "--tipo", "ficha", "--autor", "--salida", File(dir, "salida").path), ahora) to ""
+        }
+        assertEquals(2, codigo)
+        assertEquals(1, error.lines().count { it.startsWith("Falta") })
+    }
+
+    @Test
+    fun `generador de fixtures regenera y se puede leer`() {
+        val carpeta = File(dir, "fixtures")
+        carpeta.mkdirs()
+        GenerarFixtures.main(arrayOf(carpeta.path))
+        assertTrue(File(carpeta, "ficha-sintetica.pdf").isFile)
+        assertTrue(File(carpeta, "pdf-vacio.pdf").isFile)
+        assertTrue(File(carpeta, "pdf-escaneado.pdf").isFile)
+        assertTrue(File(carpeta, "pdf-cifrado.pdf").isFile)
+        val lineas = n20convertir.Leer.Pdf.leer(File(carpeta, "ficha-sintetica.pdf"))
+        assertTrue(lineas.contains("Personaje de prueba"))
+    }
+
+    @Test
     fun `salida existente no se sobrescribe`() {
         val txt = File(dir, "ficha.txt").apply { writeText("Uno\n") }
         assertEquals(0, correr(txt))

@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets
 
 object Texto {
     fun leer(archivo: File): List<String> {
+        require(archivo.length() <= 50L * 1024 * 1024) { "Archivo de más de 50 MB: ${archivo.name}" }
         val bytes = archivo.readBytes()
         val texto = try {
             StandardCharsets.UTF_8.newDecoder()

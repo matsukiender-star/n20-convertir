@@ -64,7 +64,7 @@ Lo que no:
 ## CLI
 
 ```
-n20-convertir <archivo> --tipo ficha|campania|criatura --autor "Nombre" --salida carpeta/
+n20-convertir <archivo> --tipo ficha|campania|criatura --autor "Nombre" --salida carpeta/ [--sistema dnd5e]
 ```
 
 - El tipo dice qué es; la extensión dice cómo viene.
@@ -75,23 +75,42 @@ n20-convertir <archivo> --tipo ficha|campania|criatura --autor "Nombre" --salida
 
 ## Sobre de salida
 
+Contrato v1, aprobado por Matsuki el 2026-12-25. El esquema completo está en
+`docs/esquema-v1.json` y los modelos en `Contrato.kt`.
+
 ```json
 {
+  "schema_version": "1.0.0",
+  "id": "<identidad estable: autor, tipo y nombre>",
   "private": true,
   "redistribuible": false,
   "fuente": "Nivel20",
   "licencia": "user-content",
   "autor": "<--autor>",
   "tipo": "ficha",
+  "sistema": "generico",
   "convertido": "2026-12-25T00:00:00Z",
-  "datos": { }
+  "origen": {
+    "adaptador": "pdf-impreso",
+    "version_adaptador": "1",
+    "nombre_archivo": "ficha.pdf",
+    "hash_sha256": "<huella del archivo de entrada>"
+  },
+  "datos": {
+    "extras": { },
+    "sin_clasificar": [
+      { "texto": "...", "linea": 1, "motivo": "sin parser todavía" }
+    ]
+  }
 }
 ```
 
 - `private` y `redistribuible` son fijos. Este repo no empaqueta.
 - `fuente`, `licencia` y `autor` nunca van vacíos.
+- `sistema` va en minúsculas, números y guiones. De fábrica, `generico`.
 - Se llama `convertido`, no `capturado`: el programa no captura nada.
 - Una carpeta por tipo: `fichas/`, `campanias/`, `criaturas/`. Nunca mezcladas.
+- Archivo de más de 50 MB: error antes de leerlo.
 
 ## Fixtures
 
@@ -100,7 +119,9 @@ dentro del repo.
 
 - Nombres que digan el caso: `ficha-completa.pdf`, `campania-sin-encabezados.txt`.
 - Los PDF se generan con `fixtures/generar.kt` y el resultado se commitea, para
-  que las pruebas no dependan de red ni de fuentes del sistema.
+  que las pruebas no dependan de red ni de fuentes del sistema. El generador
+  entra al build de pruebas y hay una prueba que regenera y lee el resultado,
+  para enterarse si se rompe.
 - Si algún día se quiere una muestra real, va a `docs/muestras/`, nunca a
   `fixtures/`.
 

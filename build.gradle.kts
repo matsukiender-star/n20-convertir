@@ -27,3 +27,11 @@ kotlin {
 tasks.test {
     useJUnitPlatform()
 }
+
+sourceSets {
+    test {
+        kotlin {
+            srcDir("fixtures")
+        }
+    }
+}
