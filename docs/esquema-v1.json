@@ -1,47 +1,130 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/matsukiender-star/n20-convertir/blob/main/docs/esquema-v1.json",
+  "$id": "https://github.com/matsukiender-star/n20-convertir/blob/etapa-2-muse/docs/esquema-v1.json",
   "title": "Sobre de importación v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "id", "private", "redistribuible", "fuente", "licencia", "autor", "tipo", "sistema", "convertido", "origen", "datos"],
+  "required": [
+    "schema_version",
+    "id",
+    "private",
+    "redistribuible",
+    "fuente",
+    "licencia",
+    "autor",
+    "tipo",
+    "sistema",
+    "convertido",
+    "origen",
+    "datos"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
-    "id": { "type": "string", "minLength": 1 },
-    "private": { "const": true },
-    "redistribuible": { "const": false },
-    "fuente": { "type": "string", "minLength": 1 },
-    "licencia": { "enum": ["user-content", "proprietary"] },
-    "autor": { "type": "string", "minLength": 1 },
-    "tipo": { "enum": ["ficha", "campania", "criatura"] },
-    "sistema": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-    "convertido": { "type": "string", "format": "date-time" },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "private": {
+      "const": true
+    },
+    "redistribuible": {
+      "const": false
+    },
+    "fuente": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licencia": {
+      "enum": [
+        "user-content",
+        "proprietary"
+      ]
+    },
+    "autor": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tipo": {
+      "enum": [
+        "ficha",
+        "campania",
+        "criatura"
+      ]
+    },
+    "sistema": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "convertido": {
+      "type": "string",
+      "format": "date-time"
+    },
     "origen": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["adaptador", "version_adaptador", "nombre_archivo", "hash_sha256"],
+      "required": [
+        "adaptador",
+        "version_adaptador",
+        "nombre_archivo",
+        "hash_sha256"
+      ],
       "properties": {
-        "adaptador": { "type": "string", "minLength": 1 },
-        "version_adaptador": { "type": "string", "minLength": 1 },
-        "nombre_archivo": { "type": "string", "minLength": 1 },
-        "hash_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        "adaptador": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version_adaptador": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nombre_archivo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hash_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "datos": {
       "type": "object",
-      "required": ["extras", "sin_clasificar"],
+      "required": [
+        "extras",
+        "sin_clasificar"
+      ],
       "properties": {
-        "extras": { "type": "object" },
+        "extras": {
+          "type": "object"
+        },
         "sin_clasificar": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["texto", "linea", "motivo"],
+            "required": [
+              "texto",
+              "linea",
+              "motivo"
+            ],
             "properties": {
-              "texto": { "type": "string" },
-              "linea": { "type": "integer", "minimum": 1 },
-              "motivo": { "type": "string", "minLength": 1 }
+              "texto": {
+                "type": "string"
+              },
+              "linea": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "pagina": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "motivo": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         }

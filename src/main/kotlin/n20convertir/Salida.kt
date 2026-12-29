@@ -2,8 +2,14 @@ package n20convertir
 
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import n20convertir.Leer.LecturaException
+import n20convertir.Leer.LineaLeida
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 object Salida {
     private val json = Json {
@@ -34,28 +40,53 @@ object Salida {
         autor: String,
         tipo: String,
         sistema: String,
-        lineas: List<String>,
+        lineas: List<LineaLeida>,
         ahora: Instant,
     ) {
         val adaptador = if (entrada.extension.lowercase() == "pdf") "pdf-impreso" else "texto-pegado"
+        val huella = Contrato.huella(entrada)
         val sobre = Sobre(
-            id = Contrato.idEstable(autor, tipo, nombreBase(entrada)),
+            id = Contrato.idEstable(autor, tipo, huella),
             autor = autor,
             tipo = tipo,
             sistema = sistema,
-            convertido = ahora.toString(),
+            convertido = ahora.truncatedTo(ChronoUnit.SECONDS).toString(),
             origen = Origen(
                 adaptador = adaptador,
                 nombre_archivo = entrada.name,
-                hash_sha256 = Contrato.huella(entrada),
+                hash_sha256 = huella,
             ),
             datos = Datos(
-                sin_clasificar = lineas.mapIndexed { indice, texto ->
-                    Fragmento(texto = texto, linea = indice + 1, motivo = "sin parser todavía")
+                sin_clasificar = lineas.map { linea ->
+                    Fragmento(
+                        texto = linea.texto,
+                        linea = linea.linea,
+                        pagina = linea.pagina,
+                        motivo = "sin parser todavía",
+                    )
                 },
             ),
         )
-        destino.parentFile.mkdirs()
-        destino.writeText(json.encodeToString(sobre) + "\n", Charsets.UTF_8)
+        val carpeta = destino.parentFile
+        if (!carpeta.isDirectory && !carpeta.mkdirs() && !carpeta.isDirectory) {
+            throw LecturaException("No se pudo crear la carpeta de salida: ${carpeta.path}")
+        }
+        // Escritura atómica y sin sobrescribir: temporal en la misma carpeta
+        // y movimiento sin reemplazo, para que dos corridas no se pisen.
+        val temporal = File.createTempFile(destino.nameWithoutExtension + "-", ".tmp", carpeta)
+        try {
+            temporal.writeText(json.encodeToString(sobre) + "\n", Charsets.UTF_8)
+            try {
+                Files.move(temporal.toPath(), destino.toPath(), StandardCopyOption.ATOMIC_MOVE)
+            } catch (e: IOException) {
+                Files.move(temporal.toPath(), destino.toPath())
+            }
+        } catch (e: IOException) {
+            temporal.delete()
+            if (destino.exists()) {
+                throw LecturaException("Ya existe la salida y no se sobrescribe: ${destino.path}")
+            }
+            throw LecturaException("No se pudo escribir la salida: ${destino.path}")
+        }
     }
 }

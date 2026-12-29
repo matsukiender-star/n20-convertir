@@ -1,6 +1,6 @@
 # Legal
 
-n20-convertir es un conversor local sin red. No abre páginas, no usa sesión ni cookies y no hace peticiones a ningún servidor.
+El programa nunca abre una página. Recibe un archivo que ya está en el disco y devuelve otro archivo. Sin sesión, sin cookies, sin peticiones, sin ritmo.
 
 La entrada la produce la persona a mano: un PDF guardado con Imprimir → Guardar como PDF, o texto pegado en un archivo. El programa solo lee ese archivo del disco y escribe otro archivo.
 

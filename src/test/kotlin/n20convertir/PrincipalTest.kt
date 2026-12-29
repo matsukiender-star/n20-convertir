@@ -178,16 +178,16 @@ class PrincipalTest {
     fun `sobre fijo no se puede cambiar desde el codigo`() {
         val datos = Datos(sin_clasificar = emptyList())
         org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
-            Sobre(id = "x", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), private = false, autor = "Alguien", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
+            Sobre(id = "0123456789abcdef", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), private = false, autor = "Alguien", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
         }
         org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
-            Sobre(id = "x", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), redistribuible = true, autor = "Alguien", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
+            Sobre(id = "0123456789abcdef", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), redistribuible = true, autor = "Alguien", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
         }
         org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
-            Sobre(id = "x", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), autor = "  ", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
+            Sobre(id = "0123456789abcdef", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), autor = "  ", tipo = "ficha", convertido = "2026-12-25T00:00:00Z", datos = datos)
         }
         org.junit.jupiter.api.assertThrows<IllegalArgumentException> {
-            Sobre(id = "x", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), autor = "Alguien", tipo = "ficha", sistema = "D&D 5e", convertido = "2026-12-25T00:00:00Z", datos = datos)
+            Sobre(id = "0123456789abcdef", origen = Origen("prueba", nombre_archivo = "a.txt", hash_sha256 = "0".repeat(64)), autor = "Alguien", tipo = "ficha", sistema = "D&D 5e", convertido = "2026-12-25T00:00:00Z", datos = datos)
         }
     }
 
@@ -259,7 +259,8 @@ class PrincipalTest {
         assertTrue(errorEscaneado.contains("escaneado"))
         val (codigoCifrado, errorCifrado) = capturarError { correr(fixture("pdf-cifrado.pdf")) to "" }
         assertEquals(2, codigoCifrado)
-        assertTrue(errorCifrado.contains("contraseña") || errorCifrado.contains("No se pudo leer"))
+        assertTrue(errorCifrado.contains("contraseña"))
+        assertFalse(File(dir, "salida").exists())
     }
 
     @Test
@@ -291,7 +292,10 @@ class PrincipalTest {
         assertTrue(File(carpeta, "pdf-escaneado.pdf").isFile)
         assertTrue(File(carpeta, "pdf-cifrado.pdf").isFile)
         val lineas = n20convertir.Leer.Pdf.leer(File(carpeta, "ficha-sintetica.pdf"))
-        assertTrue(lineas.contains("Personaje de prueba"))
+        assertTrue(lineas.any { it.texto == "Personaje de prueba" })
+        assertTrue(File(carpeta, "pdf-dos-columnas.pdf").isFile)
+        assertTrue(File(carpeta, "pdf-escaneado-formulario.pdf").isFile)
+        assertTrue(File(carpeta, "pdf-escaneado-en-linea.pdf").isFile)
     }
 
     @Test

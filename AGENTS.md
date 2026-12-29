@@ -81,7 +81,7 @@ Contrato v1, aprobado por Matsuki el 2026-12-25. El esquema completo está en
 ```json
 {
   "schema_version": "1.0.0",
-  "id": "<identidad estable: autor, tipo y nombre>",
+  "id": "<identidad estable: autor, tipo y huella del archivo>",
   "private": true,
   "redistribuible": false,
   "fuente": "Nivel20",
@@ -99,7 +99,7 @@ Contrato v1, aprobado por Matsuki el 2026-12-25. El esquema completo está en
   "datos": {
     "extras": { },
     "sin_clasificar": [
-      { "texto": "...", "linea": 1, "motivo": "sin parser todavía" }
+      { "texto": "...", "linea": 1, "pagina": 1, "motivo": "sin parser todavía" }
     ]
   }
 }
@@ -111,6 +111,10 @@ Contrato v1, aprobado por Matsuki el 2026-12-25. El esquema completo está en
 - Se llama `convertido`, no `capturado`: el programa no captura nada.
 - Una carpeta por tipo: `fichas/`, `campanias/`, `criaturas/`. Nunca mezcladas.
 - Archivo de más de 50 MB: error antes de leerlo.
+- `linea` es el número real: en texto, el del archivo contando vacías; en
+  PDF, el renglón dentro de su página, y `pagina` solo va en PDF.
+- El autor tiene que traer una letra o un número: un autor invisible es
+  como no traer autor, y no se escribe nada.
 
 ## Fixtures
 

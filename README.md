@@ -7,10 +7,10 @@ Convierte en `.json` un PDF o un texto guardado previamente, por ejemplo con Imp
 ## Uso
 
 ```
-n20-convertir <archivo> --tipo ficha|campania|criatura --autor "<quien la creó>" --salida carpeta/
+n20-convertir <archivo> --tipo ficha|campania|criatura --autor "<quien la creó>" --salida carpeta/ [--sistema dnd5e]
 ```
 
-El formato se deduce de la extensión: `.pdf` o `.txt`. `--tipo` y `--autor` son obligatorios; sin autor no se escribe el archivo.
+El formato se deduce de la extensión: `.pdf` o `.txt`. `--tipo` y `--autor` son obligatorios; sin autor no se escribe el archivo. `--sistema` es opcional y de fábrica va `generico`.
 
 La salida va a `fichas/`, `campanias/` o `criaturas/` dentro de la carpeta de salida, con el sobre privado: `private: true`, `redistribuible: false`, fuente, licencia y autor. En esta etapa todo el texto va a `sin_clasificar`; la extracción de campos llega en etapas siguientes.
 

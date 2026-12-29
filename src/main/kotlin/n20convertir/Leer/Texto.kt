@@ -2,19 +2,22 @@ package n20convertir.Leer
 
 import java.io.File
 import java.nio.ByteBuffer
+import java.nio.charset.Charset
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 
 object Texto {
-    fun leer(archivo: File): List<String> {
-        require(archivo.length() <= 50L * 1024 * 1024) { "Archivo de más de 50 MB: ${archivo.name}" }
+    fun leer(archivo: File): List<LineaLeida> {
+        Limite.verificar(archivo)
         val bytes = archivo.readBytes()
         val texto = try {
             StandardCharsets.UTF_8.newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT)
                 .decode(ByteBuffer.wrap(bytes)).toString()
         } catch (e: Exception) {
-            String(bytes, StandardCharsets.ISO_8859_1)
+            // Un .txt guardado en ANSI en Windows trae comillas tipográficas,
+            // rayas y el signo de euro en Windows-1252, no en ISO-8859-1.
+            String(bytes, Charset.forName("windows-1252"))
         }
         return Normalizar.lineas(texto.removePrefix("\uFEFF"))
     }
